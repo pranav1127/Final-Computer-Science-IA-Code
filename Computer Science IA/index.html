@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tic Tac Toe</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="game-container">
+
+        <!-- Start Screen -->
+        <div id="startScreen" class="screen active">
+            <h1>Welcome to Tic Tac Toe!</h1>
+            <div class="mode-selector">
+                <button onclick="startGame('single-player')">One Player vs AI</button>
+                <button onclick="startGame('two-player')">Two Players</button>
+            </div>
+        </div>
+
+        <!-- Game Screen -->
+        <div id="gameScreen" class="screen">
+            <h1>Tic Tac Toe</h1>
+
+           <!-- Player Info -->
+<div id="playerInfo" class="player-info">
+    <div class="player-tag" id="playerXTag"><span>Player X</span><span class="symbol x">X</span><span>(Red)</span></div>
+    <div class="player-tag" id="playerOTag"><span>Player O</span><span class="symbol o">O</span><span>(Green)</span></div>
+</div>
+
+            <!-- Stats only in single-player -->
+            <div id="stats" class="stats">
+                <div class="stat-item"><span id="wins">0</span> Wins</div>
+                <div class="stat-item"><span id="losses">0</span> Losses</div>
+                <div class="stat-item"><span id="draws">0</span> Draws</div>
+                <div class="stat-item"><span id="streak">0</span> Streak</div>
+                <div class="stat-item"><span id="total">0</span> Total</div>
+                <div class="stat-item"><span id="bestStreak">0</span> Best Streak</div>
+                <div class="stat-item"><button onclick="stats.reset()" id="resetStatsBtn">Reset Stats</button></div>
+            </div>
+
+            <div class="status" id="status">Player X's Turn</div>
+            <div class="game-board" id="gameBoard"></div>
+
+            <div class="controls">
+                <button onclick="resetGame()">New Game</button>
+                <button onclick="goToMainMenu()">Main Menu</button>
+            </div>
+        </div>
+
+        <!-- End Screen -->
+        <div id="endScreen" class="screen">
+            <h1 id="endTitle">Congratulations!</h1>
+            <p id="endMessage">You Win!</p>
+            <button onclick="playAgain()">Play Again</button>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,160 @@
+// 1. CHOOSE ONE/TWO PLAYER (startGame button click)
+FUNCTION chooseGameMode(mode) // 'single-player' or 'two-player'
+    IF mode is 'single-player'
+        Change "Player X" label → "You"
+        Change "Player O" label → "AI"
+        Show stats panel (wins, streak, etc.)
+    ELSE
+        Change "Player X" label → "Player 1"
+        Change "Player O" label → "Player 2"
+        Hide stats panel
+    END IF
+
+    Create new game instance:
+        IF single-player → new OnePlayer()
+        ELSE → new TwoPlayer()
+    Initialize the game board (clear + render)
+    Switch screen → Game Screen
+END FUNCTION
+
+
+// 2. START GAME (TWO-PLAYER MODE)
+FUNCTION startTwoPlayerGame()
+    Clear boardState → ['', '', '', ..., '']
+    Current player = 'X'
+    Game active = true
+    Render empty 3x3 board
+    Set status → "Player X's Turn"
+    Attach click listeners to all cells
+    Show game screen
+END FUNCTION
+
+
+// 3. START GAME (ONE-PLAYER MODE)
+FUNCTION startOnePlayerGame()
+    Same as startTwoPlayerGame()
+    BUT:
+        Load AI difficulty from localStorage (default 7)
+        Show stats panel
+        Labels: "You (X)" vs "AI (Red vs Green)
+    When it's O's turn → trigger AI move after delay
+END FUNCTION
+
+
+// 4. CALCULATE AI MOVE (OnePlayer.findBestMove)
+FUNCTION findBestMove(board, currentAI = 'O', player = 'X')
+    // Imperfect play if difficulty < 10
+    IF difficulty < 10 AND random() > (difficulty / 10)
+        RETURN random empty cell
+
+    // 1. Win immediately if possible
+    FOR each empty cell i
+        Place 'O' at i temporarily
+        IF this creates winning line for O
+            Remove temp mark
+            RETURN i
+        Remove temp mark
+    END FOR
+
+    // 2. Block player win
+    FOR each empty cell i
+        Place 'X' at i temporarily
+        IF this would make X win
+            Remove temp mark
+            RETURN i  // block it!
+        Remove temp mark
+    END FOR
+
+    // 3. Take center if free
+    IF center (index 4) is empty → RETURN 4
+
+    // 4. Take corner
+    FOR each corner in [0,2,6,8]
+        IF empty → RETURN that corner
+
+    // 5. Take any remaining cell
+    RETURN first empty cell found
+END FUNCTION
+
+
+// 5. PLACE Marker (makeMove)
+FUNCTION placeMarker(index, player) // 'X' or 'O'
+    boardState[index] = player
+    Re-render entire board (update all 9 cells with current symbols and classes)
+    
+    Check for winner or draw
+    IF there is a winner OR board is full
+        Stop game
+        Wait 300ms → highlight winning line (if any)
+        Wait a bit more → show End Screen with result
+    ELSE
+        Switch player
+        Update status text: "Player X's Turn" or "AI is thinking..."
+        IF it's AI's turn (single-player + O) → schedule AI move
+    END IF
+END FUNCTION
+
+
+// 6. CHECK FOR HORIZONTAL AND VERTICAL WIN
+FUNCTION checkHorizontalAndVertical(board)
+    // Horizontal
+    FOR row = 0 to 2
+        IF board[row*3] ≠ '' AND
+           board[row*3] == board[row*3 + 1] == board[row*3 + 2]
+            RETURN winner = that symbol, line = [row*3, row*3+1, row*3+2]
+    END FOR
+
+    // Vertical
+    FOR col = 0 to 2
+        IF board[col] ≠ '' AND
+           board[col] == board[col + 3] == board[col + 6]
+            RETURN winner = that symbol, line = [col, col+3, col+6]
+    END FOR
+
+    RETURN no win yet
+END FUNCTION
+
+
+// 7. CHECK FOR DIAGONAL WIN
+FUNCTION checkDiagonal(board)
+    // Main diagonal: 0,4,8
+    IF board[0] ≠ '' AND board[0] == board[4] == board[8]
+        RETURN winner = board[0], line = [0,4,8]
+
+    // Anti-diagonal: 2,4,6
+    IF board[2] ≠ '' AND board[2] == board[4] == board[6]
+        RETURN winner = board[2], line = [2,4,6]
+
+    RETURN no diagonal win
+END FUNCTION
+
+
+// 8. UPDATE GRAPHICAL USER INTERFACE
+FUNCTION updateGUI()
+    Clear game board container
+    FOR i from 0 to 8
+        Create <div class="cell"> with data-index=i
+        IF boardState[i] is 'X' or 'O'
+            Set text = boardState[i]
+            Add class 'x' or 'o'
+        Append cell to board
+    END FOR
+
+    IF there's a winning line → add 'win' class + pulse animation to those 3 cells
+    Update status text
+    Update stats numbers (wins, streak, etc.) from localStorage
+END FUNCTION
+
+
+// 9. PLAY AGAIN
+FUNCTION playAgain()
+    Keep same game mode and difficulty
+    Reset board → all empty
+    Current player = 'X'
+    Remove all highlights
+    Re-render board
+    Set status → "Player X's Turn"
+    Game active = true
+    Hide End Screen → Show Game Screen
+    (If single-player: AI will move when needed)
+END FUNCTION 
